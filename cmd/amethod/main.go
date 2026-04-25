@@ -28,29 +28,27 @@ func extractMethod(filePath, targetMethod string) (string, error) {
 	inMethod := false
 	bracketDepth := 0
 	foundBrackets := false
-
-	// NEW: Regex to find double-quoted strings
-	strRegex := regexp.MustCompile(`".*?"`)
+	inMultiLineComment := false
 
 	for scanner.Scan() {
 		line := scanner.Text()
 
-		// Look for the method signature (ignores comments loosely)
-		if !inMethod && strings.Contains(line, targetMethod+"(") && !strings.HasPrefix(strings.TrimSpace(line), "//") {
-			inMethod = true
+		// Look for the method signature (check if we're not in a comment)
+		if !inMethod && !inMultiLineComment {
+			trimmed := strings.TrimSpace(line)
+			if strings.Contains(line, targetMethod+"(") && !strings.HasPrefix(trimmed, "//") && !strings.HasPrefix(trimmed, "*") {
+				inMethod = true
+			}
 		}
 
 		if inMethod {
 			result.WriteString(line + "\n")
 
-			// NEW: Strip strings from the line so we don't count brackets inside them
-			cleanLine := strRegex.ReplaceAllString(line, "")
+			// Count brackets while respecting comments and strings
+			delta := countBracketsInLine(line, &inMultiLineComment)
+			bracketDepth += delta
 
-			// Count brackets on the CLEANED line
-			bracketDepth += strings.Count(cleanLine, "{")
-			bracketDepth -= strings.Count(cleanLine, "}")
-
-			if strings.Contains(cleanLine, "{") {
+			if delta > 0 {
 				foundBrackets = true
 			}
 
@@ -66,6 +64,83 @@ func extractMethod(filePath, targetMethod string) (string, error) {
 	}
 
 	return result.String(), nil
+}
+
+// countBracketsInLine counts { and } brackets while ignoring those in comments and strings.
+// It uses a state machine to track context (string literals, comments).
+// The inMultiLineComment pointer tracks state across lines.
+func countBracketsInLine(line string, inMultiLineComment *bool) int {
+	count := 0
+	inString := false
+	inSingleQuote := false
+	escapeNext := false
+
+	for i := 0; i < len(line); i++ {
+		ch := line[i]
+
+		// Handle escape sequences in strings
+		if escapeNext {
+			escapeNext = false
+			continue
+		}
+
+		if inString || inSingleQuote {
+			// Inside a string literal
+			if ch == '\\' {
+				escapeNext = true
+				continue
+			}
+			if inString && ch == '"' {
+				inString = false
+			} else if inSingleQuote && ch == '\'' {
+				inSingleQuote = false
+			}
+			continue
+		}
+
+		if *inMultiLineComment {
+			// Inside a multi-line comment
+			if ch == '*' && i+1 < len(line) && line[i+1] == '/' {
+				*inMultiLineComment = false
+				i++ // Skip the '/'
+			}
+			continue
+		}
+
+		// Check for comment starts
+		if ch == '/' && i+1 < len(line) {
+			next := line[i+1]
+			if next == '/' {
+				// Single-line comment - ignore rest of line
+				break
+			}
+			if next == '*' {
+				// Multi-line comment start
+				*inMultiLineComment = true
+				i++ // Skip the '*'
+				continue
+			}
+		}
+
+		// Check for string literal starts
+		if ch == '"' {
+			inString = true
+			continue
+		}
+		if ch == '\'' {
+			inSingleQuote = true
+			continue
+		}
+
+		// Count brackets outside of comments and strings
+		if ch == '{' {
+			count++
+		} else if ch == '}' {
+			count--
+		}
+	}
+
+	return count
 }
 
 func main() {
