@@ -8,9 +8,9 @@ import (
 	"strings"
 
 	"github.com/atotto/clipboard"
-	"github.com/simaogato/cli-tools/internal/gitutil"
-	"github.com/simaogato/cli-tools/internal/redact"
-	"github.com/simaogato/cli-tools/internal/tokens"
+	"github.com/simaogato/aclip/internal/gitutil"
+	"github.com/simaogato/aclip/internal/redact"
+	"github.com/simaogato/aclip/internal/tokens"
 )
 
 // extractMethod uses bracket counting to pull a C-style method out of a file.

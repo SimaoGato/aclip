@@ -1,4 +1,4 @@
-module github.com/simaogato/cli-tools
+module github.com/simaogato/aclip
 
 go 1.25.0
 
