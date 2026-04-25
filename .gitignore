@@ -15,8 +15,5 @@
 .DS_Store
 
 # Compiled local binaries (just in case you run 'go build' without the -o flag)
-acopy
-adiff
-aprompt
 .aider*
 .aider.env
