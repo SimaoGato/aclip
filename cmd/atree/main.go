@@ -22,9 +22,9 @@ type Node struct {
 	Children []*Node
 }
 
-// getGitFiles returns a list of files tracked by git
+// getGitFiles returns a list of files tracked by git, including untracked files that respect .gitignore
 func getGitFiles() ([]string, error) {
-	cmd := exec.Command("git", "ls-files")
+	cmd := exec.Command("git", "ls-files", "-c", "-o", "--exclude-standard")
 	output, err := cmd.Output()
 	if err != nil {
 		return nil, err
