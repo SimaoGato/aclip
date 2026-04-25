@@ -15,6 +15,7 @@ build:
 	go build -o bin/adiff ./cmd/adiff
 	go build -o bin/aprompt ./cmd/aprompt
 	go build -o bin/amethod ./cmd/amethod
+	go build -o bin/atree ./cmd/atree
 	@echo "✅ Local build complete."
 
 # Compiles and installs directly to your PATH
@@ -24,6 +25,7 @@ install:
 	go build -o $(BIN_DIR)/adiff ./cmd/adiff
 	go build -o $(BIN_DIR)/aprompt ./cmd/aprompt
 	go build -o $(BIN_DIR)/amethod ./cmd/amethod
+	go build -o $(BIN_DIR)/atree ./cmd/atree
 	@echo "✅ All tools installed successfully!"
 
 # Cleans up the local bin folder
