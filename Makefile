@@ -1,4 +1,4 @@
-.PHONY: all build install clean
+.PHONY: all build install clean test
 
 # Variables
 BIN_DIR := $(HOME)/.local/bin
@@ -27,6 +27,12 @@ install:
 	go build -o $(BIN_DIR)/amethod ./cmd/amethod
 	go build -o $(BIN_DIR)/atree ./cmd/atree
 	@echo "✅ All tools installed successfully!"
+
+# Runs all tests
+test:
+	@echo "🧪 Running tests..."
+	@go test ./... -v
+	@echo "✅ All tests passed!"
 
 # Cleans up the local bin folder
 clean:
