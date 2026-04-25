@@ -18,3 +18,5 @@
 acopy
 adiff
 aprompt
+.aider*
+.aider.env
