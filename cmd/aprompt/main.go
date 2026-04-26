@@ -45,7 +45,7 @@ func main() {
 			huh.NewText().
 				Title("Rough Details").
 				Description("What are we building/doing?").
-				CharLimit(1000).
+				CharLimit(15000).
 				Value(&roughDetails),
 		),
 	)
